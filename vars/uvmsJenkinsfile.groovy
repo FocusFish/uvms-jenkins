@@ -125,14 +125,16 @@ def call(body) {
           }
         }
         steps {
-          git branch: 'main', url: "$GIT_URL"
-          git branch: 'develop', url: "$GIT_URL"
-          withMaven(maven: 'Maven3', globalMavenSettingsConfig: "${MAVEN_SETTINGS}") {
-            sh "git config user.name uvmsci"
-            sh "git config user.email uvmsci@gmail.com"
-            sh "mvn -B gitflow:release -DskipTestProject -DreleaseVersion=${VERSION} -DversionsForceUpdate=true"
+          withCredentials([gitUsernamePassword(credentialsId: 'UnionVms')]) {
+            git branch: 'main', url: "$GIT_URL", credentialsId: 'UnionVms'
+            git branch: 'develop', url: "$GIT_URL", credentialsId: 'UnionVms'
+            withMaven(maven: 'Maven3', globalMavenSettingsConfig: "${MAVEN_SETTINGS}") {
+              sh "git config user.name uvmsci"
+              sh "git config user.email uvmsci@gmail.com"
+              sh "mvn -B gitflow:release -DskipTestProject -DreleaseVersion=${VERSION} -DversionsForceUpdate=true"
 
-            script {currentBuild.displayName = "#${BUILD_NUMBER}- Start release of ${VERSION}"}
+              script {currentBuild.displayName = "#${BUILD_NUMBER}- Start release of ${VERSION}"}
+            }
           }
         }
       }
