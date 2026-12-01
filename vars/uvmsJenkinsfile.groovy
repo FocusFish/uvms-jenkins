@@ -128,11 +128,15 @@ def call(body) {
           git branch: 'main', url: "$GIT_URL", credentialsId: 'uvms'
           git branch: 'develop', url: "$GIT_URL", credentialsId: 'uvms'
           withMaven(maven: 'Maven3', globalMavenSettingsConfig: "${MAVEN_SETTINGS}") {
-            sh "git config user.name uvmsci"
-            sh "git config user.email uvmsci@gmail.com"
-            sh "mvn -B gitflow:release -DskipTestProject -DreleaseVersion=${VERSION} -DversionsForceUpdate=true"
+            withCredentials([sshUserPrivateKey(credentialsId: 'uvms', keyFileVariable: 'SSH_KEY')]) {
+              withEnv(["GIT_SSH_COMMAND=ssh -i ${SSH_KEY}"]) {
+                sh "git config user.name uvmsci"
+                sh "git config user.email uvmsci@gmail.com"
+                sh "mvn -B gitflow:release -DskipTestProject -DreleaseVersion=${VERSION} -DversionsForceUpdate=true"
 
-            script {currentBuild.displayName = "#${BUILD_NUMBER}- Start release of ${VERSION}"}
+                script {currentBuild.displayName = "#${BUILD_NUMBER}- Start release of ${VERSION}"}
+              }
+            }
           }
         }
       }
