@@ -125,9 +125,9 @@ def call(body) {
           }
         }
         steps {
-          withCredentials([gitUsernamePassword(credentialsId: 'UnionVMS')]) {
-            git branch: 'main', url: "$GIT_URL", credentialsId: 'UnionVMS'
-            git branch: 'develop', url: "$GIT_URL", credentialsId: 'UnionVMS'
+          withCredentials([gitUsernamePassword(credentialsId: 'uvms')]) {
+            git branch: 'main', url: "$GIT_URL", credentialsId: 'uvms'
+            git branch: 'develop', url: "$GIT_URL", credentialsId: 'uvms'
             withMaven(maven: 'Maven3', globalMavenSettingsConfig: "${MAVEN_SETTINGS}") {
               sh "git config user.name uvmsci"
               sh "git config user.email uvmsci@gmail.com"
